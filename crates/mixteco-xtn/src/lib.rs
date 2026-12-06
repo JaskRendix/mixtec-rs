@@ -8,7 +8,7 @@ impl LanguageProfile for XtnProfile {
     }
 
     fn search_form(&self, text: &str) -> String {
-        text.to_lowercase().replace('ꞌ', "")
+        mixteco_search::search_form(text)
     }
 
     fn ipa(&self, text: &str) -> String {
@@ -16,7 +16,7 @@ impl LanguageProfile for XtnProfile {
     }
 
     fn tokenize(&self, text: &str) -> Vec<String> {
-        text.split_whitespace().map(String::from).collect()
+        mixteco_core::tokenize(text)
     }
 }
 
@@ -30,8 +30,9 @@ mod tests {
         let profile = XtnProfile;
 
         assert_eq!(profile.normalize("Ña'yiu"), "ñaꞌyiu");
-        assert_eq!(profile.search_form("ÑA'yiu"), "ña'yiu");
+        assert_eq!(profile.search_form("ÑA'yiu"), "ñayiu");
+        assert_eq!(profile.search_form("ÑA’yiu"), "ñayiu");
         assert_eq!(profile.ipa("ñaꞌyiu"), "ñaʔyiu");
-        assert_eq!(profile.tokenize("Ñayiu, ka"), ["Ñayiu,", "ka"]);
+        assert_eq!(profile.tokenize("Ñayiu, ka"), ["ñayiu", "ka"]);
     }
 }

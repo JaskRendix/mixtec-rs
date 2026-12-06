@@ -1,5 +1,6 @@
 use anyhow::Context;
 use csv::Reader;
+use mixteco_core::tokenize;
 use serde::Deserialize;
 use std::path::Path;
 
@@ -96,7 +97,7 @@ pub fn stats<P: AsRef<Path>>(path: P) -> anyhow::Result<CorpusStats> {
 
     let source_words = pairs
         .iter()
-        .map(|p| p.source_sentence.split_whitespace().count())
+        .map(|pair| tokenize(&pair.source_sentence).len())
         .sum();
 
     let target_words = pairs

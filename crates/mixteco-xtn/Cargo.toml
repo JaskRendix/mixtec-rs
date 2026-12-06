@@ -7,3 +7,4 @@ edition.workspace = true
 mixteco-core = { path = "../mixteco-core" }
 mixteco-orthography = { path = "../mixteco-orthography" }
 mixteco-phonology = { path = "../mixteco-phonology" }
+mixteco-search = { path = "../mixteco-search" }

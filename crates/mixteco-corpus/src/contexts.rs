@@ -1,5 +1,6 @@
 use crate::load_csv;
 use mixteco_core::tokenize;
+use mixteco_orthography::normalize;
 use mixteco_search::search_form;
 use std::collections::HashMap;
 use std::path::Path;
@@ -19,7 +20,10 @@ pub fn contexts<P: AsRef<Path>>(path: P, query: &str) -> anyhow::Result<ContextS
     let mut right = HashMap::new();
 
     for pair in pairs {
-        let tokens = tokenize(&pair.source_sentence);
+        let tokens: Vec<_> = tokenize(&pair.source_sentence)
+            .iter()
+            .map(|token| normalize(token))
+            .collect();
 
         for (i, token) in tokens.iter().enumerate() {
             if search_form(token) == normalized_query {

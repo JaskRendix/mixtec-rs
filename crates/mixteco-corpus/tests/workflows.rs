@@ -80,7 +80,7 @@ fn load_csv_returns_an_error_when_a_required_column_is_missing() {
 }
 
 #[test]
-fn stats_counts_pairs_and_current_whitespace_tokens() {
+fn stats_counts_pairs_and_shared_mixtec_tokens() {
     let result = stats(fixture_path()).unwrap();
 
     assert_eq!(result.pairs, 3);
@@ -89,33 +89,31 @@ fn stats_counts_pairs_and_current_whitespace_tokens() {
 }
 
 #[test]
-fn word_frequencies_counts_current_source_tokens() {
+fn word_frequencies_canonicalizes_mixtec_orthography() {
     let frequencies = word_frequencies(fixture_path()).unwrap();
 
     assert_eq!(frequencies.get("ñayiu"), Some(&6));
     assert_eq!(frequencies.get("ka"), Some(&3));
-    assert_eq!(frequencies.get("ña'yiu"), Some(&3));
-    assert_eq!(frequencies.get("ña’yiu"), Some(&3));
-    assert_eq!(frequencies.get("ñaꞌyiu"), Some(&3));
-    assert_eq!(frequencies.len(), 5);
+    assert_eq!(frequencies.get("ñaꞌyiu"), Some(&9));
+    assert_eq!(frequencies.len(), 3);
 }
 
 #[test]
 fn vocabulary_stats_reports_hapax_and_most_common_word() {
     let result = vocabulary_stats(fixture_path()).unwrap();
 
-    assert_eq!(result.unique_words, 5);
+    assert_eq!(result.unique_words, 3);
     assert_eq!(result.hapax_words, 0);
     assert_eq!(result.hapax_rate, 0.0);
-    assert_eq!(result.most_common_word, "ñayiu");
-    assert_eq!(result.most_common_count, 6);
+    assert_eq!(result.most_common_word, "ñaꞌyiu");
+    assert_eq!(result.most_common_count, 9);
 }
 
 #[test]
 fn top_words_respects_limit_without_asserting_tied_order() {
     let result = top_words(fixture_path(), 1).unwrap();
 
-    assert_eq!(result, [("ñayiu".to_owned(), 6)]);
+    assert_eq!(result, [("ñaꞌyiu".to_owned(), 9)]);
     assert!(top_words(fixture_path(), 0).unwrap().is_empty());
 }
 
@@ -138,7 +136,7 @@ fn kwic_returns_each_matching_occurrence_and_handles_sentence_edges() {
     assert_eq!(hits[0].right, "ñayiu");
     assert_eq!(hits[0].translation, "pueblo, pueblo gente hombre de.");
 
-    assert_eq!(hits[14].left, "ña’yiu");
+    assert_eq!(hits[14].left, "ñaꞌyiu");
     assert_eq!(hits[14].keyword, "ñaꞌyiu");
     assert_eq!(hits[14].right, "");
 }
@@ -154,8 +152,7 @@ fn contexts_counts_each_matching_occurrence() {
         HashMap::from([
             ("ñayiu".to_owned(), 3),
             ("ka".to_owned(), 3),
-            ("ña'yiu".to_owned(), 3),
-            ("ña’yiu".to_owned(), 3),
+            ("ñaꞌyiu".to_owned(), 6),
         ])
     );
     assert_eq!(
@@ -163,8 +160,7 @@ fn contexts_counts_each_matching_occurrence() {
         HashMap::from([
             ("ñayiu".to_owned(), 3),
             ("ka".to_owned(), 3),
-            ("ña’yiu".to_owned(), 3),
-            ("ñaꞌyiu".to_owned(), 3),
+            ("ñaꞌyiu".to_owned(), 6),
         ])
     );
 }
@@ -182,8 +178,8 @@ fn export_vocab_writes_header_and_expected_counts() {
         .map(|row| (row[0].clone(), row[1].parse::<usize>().unwrap()))
         .collect();
     assert_eq!(frequencies.get("ñayiu"), Some(&6));
-    assert_eq!(frequencies.get("ñaꞌyiu"), Some(&3));
-    assert_eq!(frequencies.len(), 5);
+    assert_eq!(frequencies.get("ñaꞌyiu"), Some(&9));
+    assert_eq!(frequencies.len(), 3);
 }
 
 #[test]
@@ -205,8 +201,8 @@ fn export_contexts_writes_expected_records_without_requiring_tie_order() {
         })
         .collect();
     assert!(records.contains(&("left".into(), "ñayiu".into(), 3)));
-    assert!(records.contains(&("right".into(), "ñaꞌyiu".into(), 3)));
-    assert_eq!(records.len(), 8);
+    assert!(records.contains(&("right".into(), "ñaꞌyiu".into(), 6)));
+    assert_eq!(records.len(), 6);
 }
 
 #[test]
@@ -220,7 +216,7 @@ fn export_kwic_writes_all_hits_and_boundary_contexts() {
     assert_eq!(rows[0][0], "");
     assert_eq!(rows[0][1], "ñayiu");
     assert_eq!(rows[0][2], "ñayiu");
-    assert_eq!(rows[14][0], "ña’yiu");
+    assert_eq!(rows[14][0], "ñaꞌyiu");
     assert_eq!(rows[14][1], "ñaꞌyiu");
     assert_eq!(rows[14][2], "");
 }

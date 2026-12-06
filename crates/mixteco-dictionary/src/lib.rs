@@ -1,6 +1,7 @@
 use ahash::AHashMap;
 use mixteco_core::tokenize;
 use mixteco_corpus::{SentencePair, load_csv};
+use mixteco_orthography::normalize;
 use mixteco_search::search_form;
 
 #[derive(Debug, Clone)]
@@ -66,7 +67,7 @@ pub fn mixtec_frequencies(path: &str) -> anyhow::Result<AHashMap<String, usize>>
 
     for pair in pairs {
         for token in tokenize(&pair.source_sentence) {
-            let token = search_form(&token);
+            let token = normalize(&token);
 
             if token.is_empty() {
                 continue;

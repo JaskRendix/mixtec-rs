@@ -1,10 +1,12 @@
 use clap::{Parser, Subcommand};
+use mixteco_core::LanguageProfile;
 use mixteco_corpus::{
     concordance, contexts, export_contexts, export_kwic, export_vocab, kwic, stats, top_words,
     vocabulary_stats, word_frequencies,
 };
 use mixteco_dictionary::{dictionary, translation_candidates};
 use mixteco_orthography::normalize;
+use mixteco_xtn::XtnProfile;
 
 #[derive(Parser)]
 struct Cli {
@@ -105,7 +107,7 @@ fn main() {
         }
 
         Commands::Search { text } => {
-            println!("{}", text.replace('ꞌ', ""));
+            println!("{}", XtnProfile.search_form(&text));
         }
 
         Commands::Ipa { text } => {

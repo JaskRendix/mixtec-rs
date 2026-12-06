@@ -22,3 +22,18 @@ fn stats_command_reports_fixture_counts() {
     assert!(stdout.contains("Source words : 18"));
     assert!(stdout.contains("Target words : 15"));
 }
+
+#[test]
+fn search_command_normalizes_apostrophe_variants_and_glottal_markers() {
+    let output = Command::new(env!("CARGO_BIN_EXE_mixteco-cli"))
+        .args(["search", "ÑA’yiu"])
+        .output()
+        .unwrap();
+
+    assert!(
+        output.status.success(),
+        "command failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(String::from_utf8(output.stdout).unwrap().trim(), "ñayiu");
+}

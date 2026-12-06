@@ -20,13 +20,14 @@ fn spanish_word_frequencies_counts_normalized_target_tokens() {
 }
 
 #[test]
-fn mixtec_frequencies_uses_the_current_search_form() {
+fn mixtec_frequencies_preserves_canonical_glottal_markers() {
     let path = fixture_path();
     let frequencies = mixtec_frequencies(path.to_str().unwrap()).unwrap();
 
-    assert_eq!(frequencies.get("ñayiu"), Some(&15));
+    assert_eq!(frequencies.get("ñayiu"), Some(&6));
+    assert_eq!(frequencies.get("ñaꞌyiu"), Some(&9));
     assert_eq!(frequencies.get("ka"), Some(&3));
-    assert_eq!(frequencies.len(), 2);
+    assert_eq!(frequencies.len(), 3);
 }
 
 #[test]
@@ -52,11 +53,11 @@ fn translation_candidates_returns_multiple_candidates_and_filters_stopwords() {
 #[test]
 fn dictionary_applies_mixtec_frequency_threshold() {
     let path = fixture_path();
-    let entries = dictionary(path.to_str().unwrap(), 15).unwrap();
+    let entries = dictionary(path.to_str().unwrap(), 9).unwrap();
 
     assert_eq!(entries.len(), 1);
-    assert_eq!(entries[0].lemma, "ñayiu");
-    assert_eq!(entries[0].frequency, 15);
+    assert_eq!(entries[0].lemma, "ñaꞌyiu");
+    assert_eq!(entries[0].frequency, 9);
 
     let candidates: HashMap<_, _> = entries[0]
         .translations

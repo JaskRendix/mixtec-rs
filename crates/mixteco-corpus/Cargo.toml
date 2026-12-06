@@ -9,4 +9,5 @@ serde.workspace = true
 anyhow.workspace = true
 
 mixteco-core = { path = "../mixteco-core" }
+mixteco-orthography = { path = "../mixteco-orthography" }
 mixteco-search = { path = "../mixteco-search" }

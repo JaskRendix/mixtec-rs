@@ -1,5 +1,6 @@
 use crate::load_csv;
 use mixteco_core::tokenize;
+use mixteco_orthography::normalize;
 use mixteco_search::search_form;
 use std::path::Path;
 
@@ -17,7 +18,10 @@ pub fn concordance<P: AsRef<Path>>(path: P, query: &str) -> anyhow::Result<Vec<C
     let mut results = Vec::new();
 
     for pair in pairs {
-        let tokens = tokenize(&pair.source_sentence);
+        let tokens: Vec<_> = tokenize(&pair.source_sentence)
+            .iter()
+            .map(|token| normalize(token))
+            .collect();
 
         let found = tokens
             .iter()
