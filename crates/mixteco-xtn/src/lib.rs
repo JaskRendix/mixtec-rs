@@ -19,3 +19,19 @@ impl LanguageProfile for XtnProfile {
         text.split_whitespace().map(String::from).collect()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::XtnProfile;
+    use mixteco_core::LanguageProfile;
+
+    #[test]
+    fn profile_methods_capture_current_behavior_independently() {
+        let profile = XtnProfile;
+
+        assert_eq!(profile.normalize("Ña'yiu"), "ñaꞌyiu");
+        assert_eq!(profile.search_form("ÑA'yiu"), "ña'yiu");
+        assert_eq!(profile.ipa("ñaꞌyiu"), "ñaʔyiu");
+        assert_eq!(profile.tokenize("Ñayiu, ka"), ["Ñayiu,", "ka"]);
+    }
+}
