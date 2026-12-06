@@ -1,12 +1,12 @@
 # Mixteco Corpus Toolkit
 
-A Rust toolkit for exploring, analyzing, and extracting lexical information from Mixtec-language corpora.
+A Rust toolkit for analyzing Mixtec text and extracting lexical information from aligned Spanish–Mixtec corpora.
 
-The project was originally developed to work with the parallel Spanish–Mixtec corpus published in:
+The toolkit was developed for the parallel Spanish–Mixtec corpus published in:
 
 > *Parallel Corpus for Indigenous Language Translation: Spanish-Mazatec and Spanish-Mixtec*
 
-and has evolved into a corpus-analysis and lexicon-extraction toolkit.
+The toolkit supports corpus analysis and experimental bilingual lexicon extraction. Extracted translations are candidates for review, not a validated dictionary.
 
 ---
 
@@ -16,7 +16,7 @@ and has evolved into a corpus-analysis and lexicon-extraction toolkit.
 
 - Orthographic normalization
 - Search-form normalization
-- Glottal-stop handling
+- Canonical apostrophe forms with glottal markers preserved in stored forms
 
 ### Corpus Analysis
 
@@ -28,7 +28,7 @@ and has evolved into a corpus-analysis and lexicon-extraction toolkit.
 ### Corpus Search
 
 - Concordance search
-- Normalization-aware search
+- Search-form matching across apostrophe variants and glottal-marker forms
 - Token-aware matching
 - KWIC (Key Word In Context)
 
@@ -45,7 +45,7 @@ and has evolved into a corpus-analysis and lexicon-extraction toolkit.
 
 ### Dictionary Extraction
 
-- Experimental bilingual lexicon extraction from aligned Spanish–Mixtec corpora
+- Experimental Spanish translation candidates ranked from aligned sentence pairs
 
 ---
 
@@ -76,57 +76,59 @@ cargo build
 Run formatting:
 
 ```bash
-cargo fmt
+cargo fmt --all
 ```
 
 Run static analysis:
 
 ```bash
-cargo clippy --all-targets --all-features -- -D warnings
+cargo clippy --workspace --all-targets --all-features -- -D warnings
 ```
 
 Run tests:
 
 ```bash
-cargo test
+cargo test --workspace
 ```
 
 ---
 
 ## Corpora
 
-The repository currently includes:
+The repository includes these corpus files:
 
 ```text
 Spanish-Mazatec and Spanish-Mixtec/
-
-├── es-maq.csv
-├── es-xtnNT(mextec) copy.csv
 ├── maqNT-es(Mazatec).csv
 ├── xtnNT-es(mextec).csv
 ├── xtn-new-testament.csv
 ├── xtn-constitution.csv
+├── es-maq.csv
+├── es-xtnNT(mextec) copy.csv
 └── README.md
 ```
 
-The toolkit is primarily developed and tested using the Spanish–Mixtec corpus:
+The Mixtec–Spanish files used by the toolkit are:
 
 ```text
 xtnNT-es(mextec).csv
+xtn-new-testament.csv
+xtn-constitution.csv
 ```
 
-containing approximately:
+The full corpus contains:
 
 - 15,597 sentence pairs
-- 450,000+ Mixtec tokens
-- 16,818 unique word forms
+- 450,002 Mixtec tokens
+- 314,851 Spanish tokens
+- 16,715 Mixtec word forms
 
 ### Corpus Composition
 
-The original `xtnNT-es(mextec).csv` corpus contains material from two domains:
+The original `xtnNT-es(mextec).csv` contains two domains:
 
-- New Testament (lines 1–8218)
-- Mexican Constitution (lines 8219–end)
+- New Testament (8,217 sentence pairs)
+- Mexican Constitution (7,380 sentence pairs)
 
 For domain-specific analysis, the corpus has been split into:
 
@@ -135,7 +137,15 @@ xtn-new-testament.csv
 xtn-constitution.csv
 ```
 
-The bilingual dictionary extraction examples in this repository are primarily evaluated using the New Testament corpus.
+The loader also accepts `maqNT-es(Mazatec).csv`, which has Mazatec rather than Mixtec in its source column. Mixtec-specific analysis should use a Mixtec-source corpus. The files `es-maq.csv` and `es-xtnNT(mextec) copy.csv` do not use the headers required by the loader.
+
+### Input Format and Normalization
+
+Corpus CSV files must contain the exact headers `source_sentence` and `target_sentence`. Extra columns are allowed. Empty sentence fields are retained. The toolkit treats the source column as Mixtec and the target column as Spanish.
+
+Mixtec source tokens use the shared tokenizer. Analysis token forms are lowercased, and ASCII or curly apostrophes are converted to `ꞌ`. The glottal marker remains in frequency and dictionary forms. Search ignores the marker and matches these apostrophe variants. Concordance output keeps the original sentence text; KWIC and context output use normalized tokens.
+
+Source word counts use the Mixtec tokenizer. Spanish word counts use whitespace-separated tokens.
 
 ---
 
@@ -147,12 +157,12 @@ The bilingual dictionary extraction examples in this repository are primarily ev
 cargo run -p mixteco-cli -- stats corpus.csv
 ```
 
-Example:
+Output for the included corpus:
 
 ```text
 Sentence pairs: 15597
-Source words : 450239
-Target words : 365598
+Source words : 450002
+Target words : 314851
 ```
 
 ---
@@ -163,14 +173,14 @@ Target words : 365598
 cargo run -p mixteco-cli -- vocab corpus.csv
 ```
 
-Example:
+Output for the included corpus:
 
 ```text
 Vocabulary Statistics
 
-Unique words         : 16818
-Words occurring once : 8963
-Hapax rate           : 53.29%
+Unique words         : 16715
+Words occurring once : 8913
+Hapax rate           : 53.32%
 
 Most common word     : ni
 Frequency            : 24379
@@ -184,7 +194,7 @@ Frequency            : 24379
 cargo run -p mixteco-cli -- top corpus.csv
 ```
 
-or
+The default limit is 25 words. Set another limit with:
 
 ```bash
 cargo run -p mixteco-cli -- top corpus.csv --limit 100
@@ -200,6 +210,56 @@ Example:
 
 ---
 
+### Text Utilities
+
+Normalize Mixtec orthography:
+
+```bash
+cargo run -p mixteco-cli -- normalize "Ña'yiu"
+```
+
+Output:
+
+```text
+ñaꞌyiu
+```
+
+Create a search form. Search forms ignore the glottal marker:
+
+```bash
+cargo run -p mixteco-cli -- search "ÑA’yiu"
+```
+
+Output:
+
+```text
+ñayiu
+```
+
+Convert the glottal marker to the IPA glottal-stop symbol:
+
+```bash
+cargo run -p mixteco-cli -- ipa "ñaꞌyiu"
+```
+
+Output:
+
+```text
+ñaʔyiu
+```
+
+---
+
+### Word Frequencies
+
+Print the 25 most frequent Mixtec forms:
+
+```bash
+cargo run -p mixteco-cli -- freq corpus.csv
+```
+
+---
+
 ### Concordance Search
 
 ```bash
@@ -208,7 +268,7 @@ cargo run -p mixteco-cli -- concordance corpus.csv ñayiu
 
 Features:
 
-- normalization-aware search
+- search-form matching across apostrophe variants and glottal-marker forms
 - token-aware matching
 - bilingual output
 
@@ -232,6 +292,8 @@ Custom context width:
 ```bash
 cargo run -p mixteco-cli -- kwic corpus.csv ñayiu --width 10
 ```
+
+The default context width is 5 tokens on each side.
 
 ---
 
@@ -267,28 +329,7 @@ Experimental extraction of translation candidates from aligned sentence pairs.
 cargo run -p mixteco-cli -- lexicon corpus.csv ñayiu
 ```
 
-Example:
-
-```text
-Translation candidates for: ñayiu
-
-hombre               408
-hombres              319
-pueblo               153
-judíos               157
-```
-
-Example:
-
-```bash
-cargo run -p mixteco-cli -- lexicon corpus.csv tnoo
-```
-
-Example output:
-
-```text
-palabra              222
-```
+The command reports each Spanish candidate, its sentence-level co-occurrence count, its Spanish corpus frequency, and its score. The score is co-occurrences divided by the square root of corpus frequency. Stopwords are filtered; candidates with fewer than three co-occurrences or a corpus frequency below three are omitted. Candidates are suggestions, not verified translations.
 
 ---
 
@@ -343,27 +384,12 @@ left,keyword,right,translation
 
 ---
 
-### Dictionary Generation
+### Dictionary Candidate Listing
 
-Generate a corpus-derived bilingual dictionary.
+Print Mixtec forms that meet a frequency threshold, with up to five Spanish translation candidates for each form.
 
 ```bash
 cargo run -p mixteco-cli -- dictionary corpus.csv
-```
-
-Example output:
-
-```text
-ñuu
-  pueblo               342
-  ciudad                91
-
-tnoo
-  palabra              222
-
-ndaa
-  verdad               118
-  verdadero             87
 ```
 
 Optional frequency threshold:
@@ -372,6 +398,8 @@ Optional frequency threshold:
 cargo run -p mixteco-cli -- dictionary corpus.csv \
   --min-frequency 100
 ```
+
+The default minimum Mixtec frequency is 20. The command prints progress messages and entries to the terminal. CSV export is available for vocabulary, contexts, and KWIC results; dictionary CSV export is not provided.
 
 ---
 
